@@ -1,0 +1,16 @@
+[project]
+name = "lacunax-ai"
+version = "2.0.0"
+description = "Evidence-driven API & AI-Agent attack-path intelligence, 25-vector adversarial bypass verification, and DPDP/OWASP compliance platform."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Shankar Nayak" }]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"

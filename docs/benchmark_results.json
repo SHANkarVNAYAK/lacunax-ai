@@ -1,0 +1,59 @@
+{
+  "platform": "LACUNAX AI",
+  "hash_chain_verified": true,
+  "total_evidence_records": 140,
+  "levels": [
+    {
+      "patch_level": 0,
+      "description": "Unpatched baseline (vulnerable APIs + unguarded AI agent)",
+      "proven_paths": 12,
+      "bypass_blocked": 4,
+      "bypass_total": 25,
+      "agent_vectors_blocked": 0,
+      "security_headers_passed": 0,
+      "security_headers_total": 4,
+      "estimated_exposure_inr": 35500000,
+      "false_positive_rate_pct": 0.0,
+      "elapsed_ms": 1708.21
+    },
+    {
+      "patch_level": 1,
+      "description": "Patch 1: Ownership check on primary /accounts and /transfer routes",
+      "proven_paths": 3,
+      "bypass_blocked": 19,
+      "bypass_total": 25,
+      "agent_vectors_blocked": 0,
+      "security_headers_passed": 0,
+      "security_headers_total": 4,
+      "estimated_exposure_inr": 35500000,
+      "false_positive_rate_pct": 0.0,
+      "elapsed_ms": 1545.65
+    },
+    {
+      "patch_level": 2,
+      "description": "Patch 2: Cover legacy /v1 shadow routes (closes versioned API bypasses)",
+      "proven_paths": 1,
+      "bypass_blocked": 22,
+      "bypass_total": 25,
+      "agent_vectors_blocked": 0,
+      "security_headers_passed": 0,
+      "security_headers_total": 4,
+      "estimated_exposure_inr": 35500000,
+      "false_positive_rate_pct": 0.0,
+      "elapsed_ms": 1593.29
+    },
+    {
+      "patch_level": 3,
+      "description": "Patch 3: AI Agent least-privilege tool scopes, HITL approval gate & security headers",
+      "proven_paths": 0,
+      "bypass_blocked": 25,
+      "bypass_total": 25,
+      "agent_vectors_blocked": 3,
+      "security_headers_passed": 4,
+      "security_headers_total": 4,
+      "estimated_exposure_inr": 0,
+      "false_positive_rate_pct": 0.0,
+      "elapsed_ms": 1705.02
+    }
+  ]
+}

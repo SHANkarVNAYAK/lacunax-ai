@@ -1,0 +1,34 @@
+services:
+  target-api:
+    build: .
+    container_name: lacunax-target-api
+    command: uvicorn demo.target_api:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - lacunax_state:/app/state
+    environment:
+      - LACUNAX_PATCH=/app/state/patches.json
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  lacunax-dashboard:
+    build: .
+    container_name: lacunax-dashboard
+    network_mode: "service:target-api"
+    depends_on:
+      target-api:
+        condition: service_healthy
+    command: streamlit run app.py --server.address 0.0.0.0 --server.port 8501 --server.headless true
+    volumes:
+      - lacunax_state:/app/state
+    environment:
+      - LACUNAX_TARGET=http://127.0.0.1:8000
+      - LACUNAX_DB=/app/state/evidence.db
+      - LACUNAX_PATCH=/app/state/patches.json
+
+volumes:
+  lacunax_state:
