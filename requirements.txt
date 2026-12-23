@@ -1,0 +1,8 @@
+anthropic==2.24.0
+fastapi==0.168.4
+httpx==0.29.0
+networkx==3.7
+pydantic==2.14.4
+pytest==9.2.0
+streamlit==1.69.0
+uvicorn==0.58.0
