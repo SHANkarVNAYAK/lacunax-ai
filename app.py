@@ -2,7 +2,7 @@
 import httpx
 import pandas as pd
 import streamlit as st
-from lacunax import agent_sec, config, executor, fix, learner, llm, pipeline, remediation, report, risk, store
+from lacunax import agent_sec, cicd, config, executor, fix, learner, llm, pipeline, remediation, report, risk, store
 
 st.set_page_config(
     page_title="LACUNAX AI | Enterprise Attack-Path Platform",
@@ -234,6 +234,10 @@ if "now" in st.session_state:
                 with st.expander("Response Payload Snippet"):
                     st.code(item["response"], language="json")
 
+        st.subheader("Blast-Radius Chokepoints (Highest Remediation ROI)")
+        chokepoints = cicd.blast_radius_chokepoints(g, results)
+        st.dataframe(chokepoints, use_container_width=True)
+
         st.subheader("Ranked Attack Paths")
         st.dataframe(results, use_container_width=True)
 
@@ -383,8 +387,14 @@ if "now" in st.session_state:
         ).set_index("Category")
         st.bar_chart(exp_df)
 
-        st.subheader("Audit & Insurer-Ready Evidence Pack")
-        dl1, dl2 = st.columns(2)
+        gate_status = cicd.evaluate_gate(results, bypass)
+        if gate_status["passed"]:
+            st.success(f"CI/CD RELEASE GATE: {gate_status['status']} — {gate_status['reason']}")
+        else:
+            st.error(f"CI/CD RELEASE GATE: {gate_status['status']} — {gate_status['reason']}")
+
+        st.subheader("Audit, SARIF & Insurer-Ready Evidence Pack")
+        dl1, dl2, dl3 = st.columns(3)
         dl1.download_button(
             "Download evidence report (Markdown)",
             report.markdown(results, ev, bypass, exposure, agent_res, metrics, header_audit),
@@ -395,6 +405,12 @@ if "now" in st.session_state:
             "Download evidence pack (JSON)",
             report.evidence_pack_json(results, ev, bypass, exposure, agent_res, metrics, header_audit),
             "lacunax_evidence_pack.json",
+            use_container_width=True,
+        )
+        dl3.download_button(
+            "Download SARIF 2.1.0 (GitHub Security)",
+            cicd.to_sarif(results),
+            "lacunax.sarif",
             use_container_width=True,
         )
 

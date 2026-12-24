@@ -2,7 +2,7 @@ import json
 import httpx
 import pytest
 from streamlit.testing.v1 import AppTest
-from lacunax import agent_sec, config, executor, fix, learner, pipeline, remediation, report, risk, store
+from lacunax import agent_sec, cicd, config, executor, fix, learner, pipeline, remediation, report, risk, store
 
 
 @pytest.mark.parametrize("url", ["http://example.com/", "/accounts/9999", "//evil.test/transfer"])
@@ -115,6 +115,26 @@ def test_self_learning_adaptive_memory():
     assert any(p["proven_hits"] > 0 and p["adaptive_weight"] > 1.0 for p in profile)
     assert learner.adaptive_boost("/v1/accounts/1002") > 1.0
     assert len(learner.synthesize_mutations()) > 0
+
+
+def test_sarif_and_release_gate_and_chokepoints():
+    fix.apply(0)
+    results0, _, g0 = pipeline.scan()
+    gate0 = cicd.evaluate_gate(results0, fix.bypass())
+    assert gate0["status"] == "BLOCKED"
+    assert gate0["passed"] is False
+    chokepoints = cicd.blast_radius_chokepoints(g0, results0)
+    assert len(chokepoints) > 0 and chokepoints[0]["proven_paths_impacted"] > 0
+
+    sarif = json.loads(cicd.to_sarif(results0))
+    assert sarif["version"] == "2.1.0"
+    assert len(sarif["runs"][0]["results"]) > 0
+
+    fix.apply(3)
+    results3, _, _ = pipeline.scan()
+    gate3 = cicd.evaluate_gate(results3, fix.bypass())
+    assert gate3["status"] == "APPROVED"
+    assert gate3["passed"] is True
 
 
 def test_dashboard_full_demo():
