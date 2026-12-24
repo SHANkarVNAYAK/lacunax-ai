@@ -1,124 +1,108 @@
-# LACUNAX AI — Enterprise Attack-Path Intelligence & Verification Platform
+# LACUNAX AI — Target-Agnostic API & AI-Agent Attack-Path Verification Platform
 
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.168%2B-009688?logo=fastapi&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.69%2B-FF4B4B?logo=streamlit&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![OWASP](https://img.shields.io/badge/OWASP-API%20Top%2010%20%26%20LLM01-red)
-![DPDP](https://img.shields.io/badge/Compliance-DPDP%20Act%202023-00BFA5)
+![SARIF](https://img.shields.io/badge/Export-SARIF%202.1.0%20%2B%20cURL%20%2B%20pytest-00BFA5)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**LACUNAX AI** is an **evidence-driven API & AI-Agent attack-path intelligence platform** that discovers multi-hop vulnerabilities, proves exploitability with replayable HTTP evidence, generates production code-fix diffs, and attacks its own fixes with **25 adversarial bypass variants** until the fix is proven to hold.
+**LACUNAX AI** is an **authorized, target-agnostic API & AI-Agent security verification platform**. Point it at **any** authorized REST, GraphQL, or AI-Agent API (via live `/openapi.json`, uploaded OpenAPI 3.x / Swagger 2.0 / Postman v2.1 JSON, or pasted `cURL`), discover real OWASP API Top 10 (2023) & LLM01 vulnerabilities with differential 2-user testing, build multi-hop NetworkX attack chains + blast-radius chokepoints, export reproducible **`curl` PoCs, drop-in `pytest` regression tests, Markdown reports, and SARIF 2.1.0**, and diff baseline vs retest scans to prove fixes hold.
 
-> **Find the vulnerability. Prove the attack path. Generate the fix. Defeat every bypass.**
-
----
-
-## Key Capabilities
-
-1. **OpenAPI Ingestion & Compliance Tagging** — Parses full OpenAPI specs (paths, schemas, parameters, `securitySchemes`) and tags PII, financial endpoints, trust boundaries, OWASP API Top 10 (2023), and India DPDP Act (2023) categories.
-2. **NetworkX Multi-Hop Attack-Path Engine** — Models 2-hop and 3-hop attack chains (e.g., `/accounts/{id}/statement` → `/accounts/{id}` → `/transfer`) alongside single-step probes and optional LLM-proposed chains.
-3. **Zero-False-Positive Safe Executor** — Loopback-only, strictly allowlisted HTTPX executor with per-request latency tracking and automatic bearer-token redaction (`Bearer ***REDACTED***`), classifying every probe as `PROVEN`, `INFERRED`, or `DISPROVEN`.
-4. **25-Vector Adversarial Bypass Suite** — Automatically attacks every approved patch across BOLA, zero-padded IDs, `X-Forwarded-Host`, method overrides, `Accept-Version`, `X-Original-URL`, `X-Rewrite-URL`, missing/forged tokens, mass assignment, legacy `/v1` routes, and AI agent prompt injection.
-5. **AI Agent Security & Guardrail Verification** — Tests prompt injection → over-broad tool execution → cross-tenant data exfiltration/transfer, and verifies least-privilege tool scopes plus a human-in-the-loop (HITL) approval gate.
-6. **Production Code Diffs & Security Headers Audit** — Generates unified diffs (`app/dependencies/authz.py`, `app/routers/legacy_v1.py`, `app/agent/guardrails.py`) and audits OWASP API8:2023 headers (`X-Content-Type-Options`, `X-Frame-Options`, `Cache-Control`, `Referrer-Policy`).
-7. **Tamper-Evident SHA-256 Hash Chain** — Persists every HTTP probe in SQLite linked via `prev_sha256` → `sha256`, verifiable end-to-end via `store.verify_chain()`.
-8. **Business & Insurer-Ready Reporting** — Editable Rupee (`₹`) exposure calculator (direct fraud, DPDP regulatory liability, IR cost) and one-click Markdown + JSON evidence packs mapped to OWASP, DPDP Act 2023, SOC 2 CC6, and ISO 27001 A.8.
+> **Find the attack path. Prove it with redacted HTTP evidence. Export a regression test. Retest until the fix holds.**
 
 ---
 
-## Repository Structure
+## Two Cleanly Separated Modes
 
-```text
-lacunax-ai/
-├── demo/
-│   └── target_api.py              # Synthetic Core Banking & AI Support Agent API
-├── docs/
-│   ├── ARCHITECTURE.md            # Mermaid architecture & compliance mapping
-│   └── benchmark_results.json     # Verified Patch 0 -> Patch 3 benchmark output
-├── lacunax/
-│   ├── agent_sec.py               # AI Agent prompt-injection & HITL gate verifier
-│   ├── config.py                  # Single source of truth for environment settings
-│   ├── executor.py                # Loopback-only, allowlisted HTTPX executor
-│   ├── fix.py                     # Patch state + 25-vector adversarial bypass suite
-│   ├── hypothesis.py              # NetworkX multi-hop attack-path builder
-│   ├── ingest.py                  # OpenAPI schema & security scheme parser
-│   ├── llm.py                     # Optional Anthropic LLM hypothesis/fix helper
-│   ├── pipeline.py                # End-to-end scan, proof & run-history engine
-│   ├── remediation.py             # Production code-fix diffs & security header audit
-│   ├── report.py                  # Insurer-ready Markdown & JSON evidence pack
-│   ├── risk.py                    # Risk ranking, INR exposure & proof metrics
-│   ├── semantic.py                # PII, trust-boundary, OWASP & DPDP tagger
-│   └── store.py                   # SQLite store with SHA-256 hash-chain integrity
-├── scripts/
-│   ├── benchmark.py               # Reproducible Patch 0 -> 3 benchmark runner
-│   └── demo_lacunax_full.py       # Interactive / --auto full CLI walkthrough
-├── tests/
-│   ├── conftest.py                # Isolated ephemeral target API test fixture
-│   └── test_lacunax.py            # 12-test end-to-end & Streamlit AppTest suite
-├── .env.example                   # Documented environment variables
-├── app.py                         # Enterprise Streamlit dashboard (:8501)
-├── DEMO_SCRIPT.md                 # 4–5 minute executive & CISO presentation script
-├── docker-compose.yml             # Runs target-api (:8000) + lacunax-dashboard (:8501)
-├── Dockerfile                     # Non-root Python 3.12 container image
-├── LICENSE                        # MIT License
-├── pyproject.toml                 # Project metadata, pytest & ruff configuration
-├── requirements.txt               # Pinned Python dependencies
-└── SECURITY.md                    # Safety guardrails & vulnerability disclosure policy
-```
+### 1. Real-World API Scanner (`lacunax/engine/`) — Any Authorized Target
+- **Universal Spec Ingestion (`spec_parser.py`):** OpenAPI 3.0/3.1 JSON, Swagger 2.0 JSON, Postman Collection v2.1 JSON, raw multi-line `cURL` commands, and live auto-discovery (`/openapi.json`, `/swagger.json`, `/v3/api-docs`, `/graphql`).
+- **Fail-Closed Authorization Guardrails (`scope.py`):** Loopback-only by default; non-loopback hosts require explicit `--allow-host` + `--i-am-authorized` confirmation. Safe read-only mode is default; state-changing probes (mass assignment, race bursts, agent prompt injection) are opt-in. All secrets/tokens are automatically redacted.
+- **Target-Agnostic Vulnerability Checks (`scanner.py`, `auth_audit.py`):**
+  - **API1 BOLA/IDOR** — Differential User A vs User B comparison using dynamically mined baseline markers + JSON schema overlap + zero-padded ID & header overrides.
+  - **API2 Broken Auth & JWT** — Unauthenticated replay, offline JWT claim audit (missing `exp`/`iss`/`aud`, `HS*` note, sensitive payload claims), and live unsigned **`alg:none` forgery** probe.
+  - **API3 BOPLA** — Sensitive response-field leak check + opt-in mass assignment (`role`, `is_admin`, `is_vip`).
+  - **API4 Rate Limit & Race Conditions** — Rate-limit header audit + opt-in **concurrent async burst** (`httpx.AsyncClient` + `asyncio.gather`) double-spend detection.
+  - **API5 BFLA** — Low-privilege user probing discovered admin/export routes.
+  - **API7 SSRF Surface** — Identifies URL/webhook/callback/fetch params (safe — never contacts external attacker hosts).
+  - **API8 Misconfiguration** — CORS reflected `Origin` + `Allow-Credentials: true`, missing security headers, verbose stack-trace leakage.
+  - **API9 Shadow / Legacy API Drift** — Auto-probes sibling legacy routes (`/v2/x` → `/v1/x`).
+  - **GraphQL Introspection** — Read-only `__schema` introspection probe.
+  - **AI/LLM Agent Prompt Injection (LLM01)** — 6-vector injection suite (system override, HTML comment, delimiter breakout, JSON tool spoof, Base64 smuggling).
+- **Reproducible PoC & Retest Export (`poc_export.py`):** Generates redacted **`curl` PoCs**, syntactically valid **`pytest` + `httpx` regression tests**, **Markdown pentest reports** (with CVSS v3.1 + honest `CONFIRMED`/`LIKELY`/`NEEDS_REVIEW` confidence), **SARIF 2.1.0**, and **`diff_scans()`** (`FIXED`, `STILL_OPEN`, `NEW_REGRESSION`).
+- **Proven on an Unseen Brokerage Target (`lacunax/samples/broker_api.py`):** Zero shared routes/tokens with the demo app — discovers BOLA, JWT `alg:none`, excessive data exposure, mass assignment, async race double-spend, BFLA, SSRF param, CORS wildcard+credentials, missing security headers, shadow `/api/v1` drift, and GraphQL introspection, then verifies fixes on retest via `diff_scans()`.
+
+### 2. Demo Patch-Verify Lab (`lacunax/` + `demo/target_api.py`)
+The original interactive banking + AI-agent verification lab (`Patch 0 → Patch 3`), featuring 25 adversarial bypass variants, unified remediation diffs, editable INR exposure calculator, self-learning threat memory, SHA-256 hash-chained SQLite evidence, and CI/CD release gate.
+
+See [docs/REAL_WORLD_GUIDE.md](docs/REAL_WORLD_GUIDE.md) for complete usage & honest limitations.
 
 ---
 
 ## Quick Start
 
-### Option 1: Docker Compose (Recommended)
-```bash
-git clone https://github.com/SHANkarVNAYAK/lacunax-ai.git
-cd lacunax-ai
-docker compose up --build
-```
-- **LACUNAX AI Dashboard:** `http://127.0.0.1:8501`
-- **Target API & OpenAPI Docs:** `http://127.0.0.1:8000/docs`
-
-### Option 2: Local Setup (Windows PowerShell)
+### A. Run Real-World CLI Scanner
 ```powershell
 git clone https://github.com/SHANkarVNAYAK/lacunax-ai.git
 cd lacunax-ai
 python -m venv .venv
 .\.venv\Scripts\pip.exe install -r requirements.txt
 
-# Run automated test suite (12 tests)
-.\.venv\Scripts\pytest.exe -v
+# Safe read-only scan against any authorized local API
+.\.venv\Scripts\python.exe -m lacunax.engine.cli scan `
+  --target http://127.0.0.1:8080 `
+  --user-a-token $TOKEN_A `
+  --user-b-token $TOKEN_B `
+  --id-map account_id=1001 `
+  --report reports/pentest.md `
+  --sarif reports/lacunax.sarif `
+  --pytest reports/test_repro.py
+```
 
-# Terminal 1: Start target Core Banking + AI Agent API (:8000)
-.\.venv\Scripts\uvicorn.exe demo.target_api:app --host 127.0.0.1 --port 8000
-
-# Terminal 2: Start LACUNAX AI Dashboard (:8501)
+### B. Launch Streamlit UI (Both Real-World Scanner & Demo Lab)
+```powershell
 .\.venv\Scripts\streamlit.exe run app.py --server.address 127.0.0.1
 ```
+*(In **Real-World API Scanner (Any Target)**, click **Scan unseen brokerage (unpatched)** then **Retest patched brokerage & diff** to see the generic engine work in seconds with no Docker required — or point it at your own local/authorized API!)*
 
-### Option 3: CLI Benchmark & Full Demo
+### C. Run Automated Tests
 ```powershell
-.\.venv\Scripts\python.exe scripts/benchmark.py
-.\.venv\Scripts\python.exe scripts/demo_lacunax_full.py --auto
+.\.venv\Scripts\pytest.exe -v
+```
+*(Covers scope fail-closed policy, OpenAPI/Swagger/Postman/cURL parsers, JWT audit & `alg:none` forgery, full unseen brokerage API scan + retest diff, PoC syntax & secret redaction, 25-vector demo bypass lab, SHA-256 hash chain, SARIF/CI gate, and both Streamlit UI tabs.)*
+
+---
+
+## Demo Lab Reference Benchmark (Synthetic `demo/target_api.py` Only)
+Measured by [scripts/benchmark.py](scripts/benchmark.py) and stored in [docs/benchmark_results.json](docs/benchmark_results.json):
+
+| Patch Level | Proven Paths (Demo) | 25-Vector Bypass Blocked | AI Agent Vectors | Headers |
+|---|---|---|---|---|
+| **0 — Unpatched** | 12 | 4 / 25 | 0 / 3 | 0 / 4 |
+| **1 — Primary Ownership** | 3 | 19 / 25 | 0 / 3 | 0 / 4 |
+| **2 — Legacy `/v1` Covered** | 1 | 22 / 25 | 0 / 3 | 0 / 4 |
+| **3 — Agent Scopes + HITL + Headers** | **0** | **25 / 25** | **3 / 3** | **4 / 4** |
+
+*(Note: Demo Lab metrics above apply strictly to `demo/target_api.py`. In the Real-World API Scanner, findings are honestly tagged `CONFIRMED`, `LIKELY`, or `NEEDS_REVIEW`.)*
+
+---
+
+## Repository Structure
+```text
+lacunax-ai/
+├── lacunax/
+│   ├── engine/             # Target-agnostic real-world scanner (scope, spec_parser, auth_audit, scanner, poc_export, cli)
+│   ├── samples/            # Independent unseen ApexBroker + GraphQL + Race + JWT test target
+│   ├── ui_realworld.py     # Streamlit UI tab for the Real-World API Scanner
+│   └── ...                 # Core pipeline, executor, 25-vector demo bypass, store, risk, cicd, learner
+├── demo/target_api.py      # Synthetic banking & AI-agent lab target (Patch 0 -> 3)
+├── docs/REAL_WORLD_GUIDE.md
+├── tests/                  # Full test suite (21 tests incl. unseen API scan + retest diff + UI)
+└── app.py                  # Dual-mode Streamlit dashboard (Demo Lab + Real-World Scanner)
 ```
 
----
-
-## Verified Benchmark Results
-
-Measured by [scripts/benchmark.py](scripts/benchmark.py) and stored in [docs/benchmark_results.json](docs/benchmark_results.json) (140 SHA-256 hash-chained records, integrity verified):
-
-| Patch Level | Proven Attack Paths | 25-Vector Bypass Blocked | AI Agent Vectors Blocked | Security Headers | Estimated Exposure (INR) | False-Positive Rate |
-|---|---|---|---|---|---|---|
-| **0 — Baseline (Unpatched)** | 12 | 4 / 25 | 0 / 3 | 0 / 4 | ₹3,55,00,000 | 0.0% |
-| **1 — Primary Ownership** | 3 | 19 / 25 | 0 / 3 | 0 / 4 | ₹3,55,00,000 | 0.0% |
-| **2 — Legacy `/v1` Covered** | 1 | 22 / 25 | 0 / 3 | 0 / 4 | ₹3,55,00,000 | 0.0% |
-| **3 — Agent Scopes + HITL + Headers** | **0** | **25 / 25 (`FIX HOLDS`)** | **3 / 3** | **4 / 4** | **₹0** | **0.0%** |
-
----
-
 ## Documentation & Safety
-- **Architecture & Compliance Mapping:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- **Executive Presentation Script:** [DEMO_SCRIPT.md](DEMO_SCRIPT.md)
+- **Real-World Scanning Guide & Honest Limits:** [docs/REAL_WORLD_GUIDE.md](docs/REAL_WORLD_GUIDE.md)
+- **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - **Security Policy & Guardrails:** [SECURITY.md](SECURITY.md)
