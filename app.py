@@ -1,4 +1,5 @@
 """8. LACUNAX AI — Enterprise Attack-Path Intelligence & Verification Platform."""
+import html
 import httpx
 import pandas as pd
 import streamlit as st
@@ -232,10 +233,10 @@ with mode_demo:
                     st.markdown(
                         f"""
                         <div class="terminal-box">
-                            <b>Verdict:</b> {item['label']} &nbsp;|&nbsp; <b>HTTP:</b> {item['status']} ({item.get('duration_ms', 0)} ms)<br/>
-                            <b>Request:</b> <code>{item['request']}</code><br/>
-                            <b>Rationale:</b> {item.get('rationale', '')}<br/>
-                            <b>SHA-256:</b> <code>{item['sha256'][:24]}...</code>
+                            <b>Verdict:</b> {html.escape(str(item['label']))} &nbsp;|&nbsp; <b>HTTP:</b> {html.escape(str(item['status']))} ({item.get('duration_ms', 0)} ms)<br/>
+                            <b>Request:</b> <code>{html.escape(str(item['request']))}</code><br/>
+                            <b>Rationale:</b> {html.escape(str(item.get('rationale', '')))}<br/>
+                            <b>SHA-256:</b> <code>{html.escape(str(item['sha256'][:24]))}...</code>
                         </div>
                         """,
                         unsafe_allow_html=True,

@@ -12,10 +12,12 @@ SECURITY_HEADERS = {
 
 def audit_security_headers() -> list[dict]:
     """Audit OWASP API8:2023 security headers on the target API."""
+    config.ensure_loopback(config.BASE)
     r = httpx.get(
         f"{config.BASE}/accounts/{config.MINE}",
         headers={"Authorization": f"Bearer {config.ATTACKER}"},
         timeout=5,
+        follow_redirects=False,
         trust_env=False,
     )
     actual = {k.lower(): v for k, v in r.headers.items()}

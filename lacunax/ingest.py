@@ -6,7 +6,8 @@ HTTP_METHODS = {"get", "post", "put", "patch", "delete", "options", "head"}
 
 
 def load():
-    r = httpx.get(config.BASE + "/openapi.json", timeout=5, trust_env=False)
+    config.ensure_loopback(config.BASE)
+    r = httpx.get(config.BASE + "/openapi.json", timeout=5, follow_redirects=False, trust_env=False)
     r.raise_for_status()
     spec = r.json()
     schemas = spec.get("components", {}).get("schemas", {})

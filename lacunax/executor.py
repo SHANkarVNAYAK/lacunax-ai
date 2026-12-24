@@ -23,16 +23,18 @@ def allowed(method: str, url: str) -> bool:
     return any(method == m and re.fullmatch(p, url) for m, p in ALLOWED)
 
 
+SENSITIVE_HEADERS = {"authorization", "x-api-key", "cookie", "x-auth-token"}
+
+
 def _redact_headers(headers: dict | None) -> dict:
-    h = dict(headers or {})
-    if "Authorization" in h:
-        h["Authorization"] = "Bearer ***REDACTED***"
+    h = {}
+    for k, v in (headers or {}).items():
+        h[k] = "***REDACTED***" if k.lower() in SENSITIVE_HEADERS else v
     return h
 
 
 def run(method: str, url: str, body=None, headers=None):
-    if urlparse(config.BASE).hostname not in config.LOOPBACK:
-        raise PermissionError("target must be a loopback address")
+    config.ensure_loopback(config.BASE)
     if not allowed(method, url):
         raise PermissionError(f"blocked by allowlist: {method} {url}")
 

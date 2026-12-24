@@ -2,7 +2,7 @@ import json
 import httpx
 import pytest
 from streamlit.testing.v1 import AppTest
-from lacunax import agent_sec, cicd, config, executor, fix, learner, pipeline, remediation, report, risk, store
+from lacunax import agent_sec, cicd, config, executor, fix, ingest, learner, pipeline, remediation, report, risk, store
 
 
 @pytest.mark.parametrize("url", ["http://example.com/", "/accounts/9999", "//evil.test/transfer"])
@@ -135,6 +135,18 @@ def test_sarif_and_release_gate_and_chokepoints():
     gate3 = cicd.evaluate_gate(results3, fix.bypass())
     assert gate3["status"] == "APPROVED"
     assert gate3["passed"] is True
+
+
+def test_security_hardening_ssrf_and_redaction(monkeypatch):
+    monkeypatch.setattr(config, "BASE", "http://169.254.169.254")
+    with pytest.raises(PermissionError):
+        ingest.load()
+    with pytest.raises(PermissionError):
+        remediation.audit_security_headers()
+    redacted = executor._redact_headers({"authorization": "Bearer secret", "x-api-key": "k123", "X-Safe": "ok"})
+    assert redacted["authorization"] == "***REDACTED***"
+    assert redacted["x-api-key"] == "***REDACTED***"
+    assert redacted["X-Safe"] == "ok"
 
 
 def test_dashboard_full_demo():
