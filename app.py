@@ -2,7 +2,7 @@
 import httpx
 import pandas as pd
 import streamlit as st
-from lacunax import agent_sec, config, executor, fix, llm, pipeline, remediation, report, risk, store
+from lacunax import agent_sec, config, executor, fix, learner, llm, pipeline, remediation, report, risk, store
 
 st.set_page_config(
     page_title="LACUNAX AI | Enterprise Attack-Path Platform",
@@ -194,10 +194,11 @@ if "now" in st.session_state:
     k3.metric("Estimated Exposure (INR)", f"₹{exposure['total_exposure_inr']:,}")
     k4.metric("False-Positive Rate", f"{metrics['false_positive_rate_pct']}%")
 
-    tab_graph, tab_bypass, tab_agent, tab_biz, tab_ev = st.tabs([
+    tab_graph, tab_bypass, tab_agent, tab_learn, tab_biz, tab_ev = st.tabs([
         "Attack Graph & Live Proof",
         "Fix, Diffs & 25-Vector Bypass Lab",
         "AI Agent Security",
+        "Self-Learning Engine",
         "Business & Compliance (₹ + DPDP)",
         "Evidence Drawer & Audit Log",
     ])
@@ -319,6 +320,38 @@ if "now" in st.session_state:
                 st.error(f"EXPLOITED (HTTP {sim_ev['status']}): {sim_ev['response']}")
             else:
                 st.success(f"DEFENDED (HTTP {sim_ev['status']}): {sim_ev['response']}")
+
+    with tab_learn:
+        st.subheader("Self-Learning Adaptive Threat Memory")
+        st.caption(
+            "LACUNAX AI continuously learns from every scan and 25-vector bypass run, "
+            "boosting priority weights for attack families that historically bypass defenses."
+        )
+        profile = learner.get_learned_profile()
+        if profile:
+            total_obs = sum(p["attempts"] for p in profile)
+            total_hits = sum(p["proven_hits"] for p in profile)
+            l1, l2, l3 = st.columns(3)
+            l1.metric("Total Observations Learned", total_obs)
+            l2.metric("Historical Proven Bypasses", total_hits)
+            l3.metric("Top Threat Family", profile[0]["category"])
+
+            st.dataframe(profile, use_container_width=True)
+            weight_df = pd.DataFrame(
+                {"Category": [p["category"] for p in profile], "Adaptive Weight": [p["adaptive_weight"] for p in profile]}
+            ).set_index("Category")
+            st.bar_chart(weight_df)
+
+            mutations = learner.synthesize_mutations()
+            if mutations:
+                st.subheader("Autonomous Regression Recommendations")
+                st.dataframe(mutations, use_container_width=True)
+
+            if st.button("Reset Learned Threat Memory"):
+                learner.reset_memory()
+                st.rerun()
+        else:
+            st.info("Run a scan or patch verification cycle to populate adaptive threat memory.")
 
     with tab_biz:
         st.subheader("Editable Rupee (₹) Exposure & Compliance Layer")

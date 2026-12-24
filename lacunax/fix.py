@@ -1,6 +1,6 @@
 """7. Fix and verify: human-approved patch levels + 25-vector adversarial attack & bypass suite."""
 import json
-from . import config, executor, store
+from . import config, executor, learner, store
 
 PATCH_DESCRIPTIONS = {
     0: "Unpatched baseline (vulnerable APIs + unguarded AI agent)",
@@ -62,4 +62,5 @@ def bypass() -> dict[str, str]:
         ev = executor.run(method, url, body=body, headers=headers)
         store.save("bypass", ev)
         out[name] = ev["label"]
+    learner.record_outcomes(out)
     return out

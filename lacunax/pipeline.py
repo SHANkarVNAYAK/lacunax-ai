@@ -1,7 +1,7 @@
 """End-to-end LACUNAX AI scan, proof, fix, and verification pipeline."""
 import time
 import uuid
-from . import config, ingest, semantic, hypothesis, executor, store, risk, fix, report
+from . import config, ingest, semantic, hypothesis, executor, store, risk, fix, report, learner
 
 
 def scan():
@@ -32,6 +32,7 @@ def scan():
         })
 
     sorted_results = sorted(results, key=lambda r: -r["risk"])
+    learner.record_outcomes({r["path"]: r["label"] for r in sorted_results})
     duration_ms = round((time.perf_counter() - t0) * 1000, 2)
     store.save_run(
         run_id,

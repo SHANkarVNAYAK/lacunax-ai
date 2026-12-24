@@ -2,7 +2,7 @@ import json
 import httpx
 import pytest
 from streamlit.testing.v1 import AppTest
-from lacunax import agent_sec, config, executor, fix, pipeline, remediation, report, risk, store
+from lacunax import agent_sec, config, executor, fix, learner, pipeline, remediation, report, risk, store
 
 
 @pytest.mark.parametrize("url", ["http://example.com/", "/accounts/9999", "//evil.test/transfer"])
@@ -104,6 +104,17 @@ def test_security_headers_and_remediation_diffs():
     diffs = remediation.get_remediation_diffs(3)
     assert len(diffs) == 3
     assert all("+++" in d["diff"] for d in diffs)
+
+
+def test_self_learning_adaptive_memory():
+    learner.reset_memory()
+    fix.apply(1)
+    fix.bypass()
+    profile = learner.get_learned_profile()
+    assert len(profile) > 0
+    assert any(p["proven_hits"] > 0 and p["adaptive_weight"] > 1.0 for p in profile)
+    assert learner.adaptive_boost("/v1/accounts/1002") > 1.0
+    assert len(learner.synthesize_mutations()) > 0
 
 
 def test_dashboard_full_demo():
