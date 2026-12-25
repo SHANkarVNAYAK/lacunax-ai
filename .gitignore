@@ -5,4 +5,3 @@ __pycache__/
 *.db
 demo/patches.json
 report.md
-.github/
